@@ -12,18 +12,6 @@ The main model keeps an RGB multi-task baseline as the visual anchor, derives ta
 - `graph_film_group_refine/external_validate_graph_film.py`: zero-shot external validation utility.
 - `scripts/`: PowerShell helpers for seed sweeps and external validation.
 
-## Not Included
-
-Large or private artifacts are intentionally excluded:
-
-- datasets and derived CSV files
-- checkpoints and model weights
-- segmentation memmaps
-- experiment spreadsheets
-- local output folders
-
-Place local data under `data/` or pass explicit paths through CLI arguments.
-
 ## Install
 
 ```powershell
@@ -55,6 +43,33 @@ python -m graph_film_group_refine.train_rgs_graph_film_refine `
   --rgb-checkpoint path\to\rgb_baseline\best.pt `
   --freeze-rgb-baseline
 ```
+
+## Reproducible Seed Splits
+
+All MTL, CPG-FiLM, and ablation runs use the same dataset split manifest:
+
+```text
+.\split_manifest_seed42_70_10_20.csv
+```
+
+The manifest contains `Image` and `split` columns, with `split` equal to
+`train`, `val`, or `test`. The `42` identifies the split-generation seed and
+does not force every training run to use training seed 42. Train, validation,
+and test membership remain fixed across the ten training seeds.
+
+Stage 1 trains the RGB MTL baseline from ImageNet initialization for each
+training seed. Stage 2 loads the matching Stage 1 checkpoint:
+
+```text
+Stage 1 seed 7    -> baseline_mtl_imagenet_seed7/best.pt
+Stage 2 seed 7    -> uses that checkpoint
+
+Stage 1 seed 123  -> baseline_mtl_imagenet_seed123/best.pt
+Stage 2 seed 123  -> uses that checkpoint
+```
+
+Do not mix results generated without this manifest with the fixed-split
+comparison. The manifest must be passed explicitly to every training run.
 
 ## External Validation
 
