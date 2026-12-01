@@ -68,6 +68,7 @@ Stage 1 seed 123  -> baseline_mtl_imagenet_seed123/best.pt
 Stage 2 seed 123  -> uses that checkpoint
 ```
 
+TRAIN_SEEDS = [ 7, 15, 27, 42, 99, 123, 1004, 2024, 2025, 2026 ]
 Do not mix results generated without this manifest with the fixed-split
 comparison. The manifest must be passed explicitly to every training run.
 
